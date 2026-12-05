@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُراجِع | اختبارات الوحدات من ملفات PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandLogo" role="button" tabindex="0">
+        <div class="brand-icon">Q</div>
+        <div class="brand-text">
+          <span class="brand-name">مُراجِع</span>
+          <span class="brand-sub">اختبارات الوحدات بأسلوب Quizlet</span>
+        </div>
+      </div>
+
+      <div class="topbar-steps" id="stepIndicator">
+        <div class="step-pill active" data-step="upload">1. رفع الملف</div>
+        <span class="step-sep">←</span>
+        <div class="step-pill" data-step="review">2. مراجعة الكلمات</div>
+        <span class="step-sep">←</span>
+        <div class="step-pill" data-step="test">3. الاختبار</div>
+        <span class="step-sep">←</span>
+        <div class="step-pill" data-step="results">4. النتيجة والتصحيح</div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="homeNavBtn" title="الصفحة الرئيسية">الرئيسية</button>
+        <button class="icon-btn" id="themeToggle" title="تبديل المظهر (داكن / فاتح)" aria-label="تبديل المظهر">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 0: WELCOME / LANDING ==================== -->
+    <section id="view-welcome" class="view active">
+      <div class="welcome-card">
+        <div class="welcome-glow"></div>
+        <div class="welcome-badge">
+          <span class="pulse-dot"></span>
+          منصة ذكية لمراجعة الدروس والمصطلحات
+        </div>
+
+        <h1 class="welcome-title">
+          أهلاً بك في <span class="gradient-text">مُراجِع</span>
+        </h1>
+
+        <p class="welcome-subtitle">
+          رفيقك الدراسي لتحويل ملفات الـ PDF إلى اختبارات وحدات تفاعلية وبطاقات مراجعة بأسلوب احترافي يساعدك على الفهم والحفظ السريع.
+        </p>
+
+        <div class="developer-box">
+          <div class="dev-icon">⚡</div>
+          <div class="dev-content">
+            <div class="dev-title">
+              طُوّر هذا الموقع بواسطة طالب في <strong>المعهد العالي للطاقة</strong>
+            </div>
+            <p class="dev-prayer">
+              «صدقةٌ جاريةٌ للعلم والنفع العام — يرجو منكم الدعاء له بالخير والتوفيق والسداد»
+            </p>
+          </div>
+        </div>
+
+        <div class="welcome-features">
+          <div class="wf-item">
+            <span class="wf-icon">📄</span>
+            <strong>استخراج ذكي من PDF</strong>
+            <span>قراءة تلقائية للكلمات والتعريفات</span>
+          </div>
+          <div class="wf-item">
+            <span class="wf-icon">📝</span>
+            <strong>اختبارات وحدات متكاملة</strong>
+            <span>كتابة، اختيار، توصيل، وصح أو خطأ</span>
+          </div>
+          <div class="wf-item">
+            <span class="wf-icon">📊</span>
+            <strong>تصحيح فوري ومراجعة</strong>
+            <span>نسبة مئوية دقيقة وبطاقات للأخطاء</span>
+          </div>
+        </div>
+
+        <div class="welcome-cta">
+          <button type="button" class="btn btn-primary btn-lg welcome-start-btn" id="enterAppBtn">
+            ابدأ المراجعة الآن ←
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: UPLOAD PDF ==================== -->
+    <section id="view-upload" class="view">
+      <div class="hero-card">
+        <div class="hero-badge">مراجعة ذكية لملفات PDF</div>
+        <h1>حوّل ملف الـ PDF إلى اختبار وحدة متكامل</h1>
+        <p class="hero-desc">
+          ارفع ملف PDF يحتوي على الكلمات وتعريفاتها، وسنستخرجها تلقائياً ونُنشئ لك اختباراً تفاعلياً
+          يعرض لك <strong>التعريف</strong> ويطلب منك <strong>الكلمة المناسبة</strong> مع تصحيح فوري ونسبة مئوية دقيقة.
+        </p>
+
+        <!-- Dropzone -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden />
+          <div class="dropzone-icon">📄</div>
+          <h3>اسحب ملف PDF وأفلته هنا</h3>
+          <p>أو اضغط لاختيار ملف من جهازك</p>
+          <button type="button" class="btn btn-primary" id="browseBtn">اختر ملف PDF</button>
+          <div class="file-status hidden" id="fileStatus">
+            <div class="spinner"></div>
+            <span id="fileStatusText">جاري قراءة الملف واستخراج الكلمات...</span>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="upload-extras">
+          <button type="button" class="btn btn-secondary" id="loadSampleBtn">
+            ✨ جرّب مثالاً جاهزاً (وحدة مصطلحات)
+          </button>
+          <button type="button" class="btn btn-ghost" id="togglePasteBtn">
+            📋 أو الصق النص يدوياً
+          </button>
+        </div>
+
+        <!-- Manual Paste Area (Hidden by default) -->
+        <div class="paste-box hidden" id="pasteBox">
+          <label for="manualText">الصق الكلمات والتعريفات (كل كلمة وتعريفها في سطر، مفصولة بـ <code>:</code> أو <code>-</code>):</label>
+          <textarea id="manualText" rows="6" dir="auto" placeholder="Photosynthesis : The process by which green plants use sunlight to synthesize nutrients&#10;Algorithm - A step-by-step logical procedure for solving a problem&#10;الذكاء الاصطناعي : قدرة الآلة على محاكاة الذكاء البشري"></textarea>
+          <div class="paste-actions">
+            <button type="button" class="btn btn-primary" id="parseManualBtn">استخراج الكلمات</button>
+          </div>
+        </div>
+
+        <!-- Format Tips -->
+        <div class="tips-grid">
+          <div class="tip-item">
+            <span class="tip-num">1</span>
+            <div>
+              <strong>تنسيقات مدعومة</strong>
+              <p>يدعم الفواصل مثل <code>:</code> أو <code>-</code> أو الخط العريض والجداول بالعربية والإنجليزية.</p>
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">2</span>
+            <div>
+              <strong>مراجعة قبل الاختبار</strong>
+              <p>يمكنك تعديل أي كلمة أو تعريف أو تحديد نطاق معين من الكلمات.</p>
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-num">3</span>
+            <div>
+              <strong>تصحيح شامل</strong>
+              <p>يعرض لك أخطاءك والكلمات المتروكة، مع بطاقات مراجعة وترجمة عربية تلقائية.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REVIEW & CONFIGURE ==================== -->
+    <section id="view-review" class="view">
+      <div class="review-layout">
+        <!-- Left/Main: Extracted Terms Table -->
+        <div class="card terms-card">
+          <div class="card-header">
+            <div>
+              <h2>الكلمات المستخرجة (<span id="termsCount">0</span>)</h2>
+              <p class="muted" id="sourceFileName">تأكد من صحة الكلمات والتعريفات قبل بدء الاختبار</p>
+              <span id="translationStatus" class="translation-badge hidden"></span>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="autoEnrichBtn" title="توليد أو تحسين التعريفات المناسبة تلقائياً">
+                ✨ تحسين التعريفات تلقائياً
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="openFlashcardsFromReviewBtn">
+                📖 مراجعة بالبطاقات
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="swapColumnsBtn" title="تبديل عمود الكلمة مع عمود التعريف">
+                ⇄ عكس الكلمة والتعريف
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="addTermBtn">
+                + إضافة كلمة
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="backToUploadBtn">
+                تغيير الملف
+              </button>
+            </div>
+          </div>
+
+          <div class="terms-table-wrap">
+            <table class="terms-table">
+              <thead>
+                <tr>
+                  <th style="width: 44px">#</th>
+                  <th style="width: 30%; min-width: 190px">الكلمة (المطلوب كتابتها)</th>
+                  <th>التعريف (سيُعرض في الاختبار)</th>
+                  <th style="width: 52px">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="termsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right/Side: Quizlet-Style Test Config -->
+        <aside class="card config-card">
+          <h2>إعدادات الاختبار</h2>
+          <p class="muted">خصّص اختبار الوحدة كما في Quizlet</p>
+
+          <div class="config-group">
+            <div class="range-header-row">
+              <label>نطاق الكلمات (الإجمالي: <span id="maxQuestionsLabel">0</span>)</label>
+              <button type="button" class="btn btn-ghost btn-xs" id="selectAllRangeBtn">تحديد الكل</button>
+            </div>
+            <div class="range-bounds">
+              <div class="bound-field">
+                <label for="rangeStart">من الكلمة</label>
+                <input type="number" id="rangeStart" min="1" value="1" class="num-input" />
+              </div>
+              <span class="bound-sep">←</span>
+              <div class="bound-field">
+                <label for="rangeEnd">إلى الكلمة</label>
+                <input type="number" id="rangeEnd" min="1" value="10" class="num-input" />
+              </div>
+            </div>
+            <div class="range-summary" id="rangeSummary">سيتم اختبار 10 كلمة</div>
+          </div>
+
+          <div class="config-group">
+            <label>أنواع الأسئلة</label>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input type="checkbox" id="typeWritten" checked />
+                <div class="toggle-info">
+                  <strong>كتابة الكلمة (أساسي)</strong>
+                  <span>يعرض التعريف وتكتب الكلمة المناسبة</span>
+                </div>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="typeMcq" />
+                <div class="toggle-info">
+                  <strong>اختيار من متعدد</strong>
+                  <span>اختر الكلمة الصحيحة من 4 خيارات</span>
+                </div>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="typeMatching" />
+                <div class="toggle-info">
+                  <strong>توصيل (Matching)</strong>
+                  <span>صل كل تعريف بالكلمة المطابقة له</span>
+                </div>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="typeTrueFalse" />
+                <div class="toggle-info">
+                  <strong>صح أو خطأ</strong>
+                  <span>حدد هل التعريف يطابق الكلمة أم لا</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <label>خيارات إضافية</label>
+            <div class="toggle-list compact">
+              <label class="check-row">
+                <input type="checkbox" id="optShuffle" checked />
+                <span>ترتيب الأسئلة عشوائياً</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="optSmartGrade" checked />
+                <span>تصحيح ذكي (تجاهل التشكيل وحالة الأحرف)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="optShowTranslation" checked />
+                <span>إظهار الترجمة العربية مع كل تعريف</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="config-error hidden" id="configError"></div>
+
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="startTestBtn">
+            ابدأ الاختبار الآن ←
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: QUIZLET UNIT TEST ==================== -->
+    <section id="view-test" class="view">
+      <!-- Sticky Test Progress Header -->
+      <div class="test-sticky-bar">
+        <div class="test-progress-info">
+          <div class="test-title-row">
+            <h2 id="testTitle">اختبار الوحدة</h2>
+            <span class="answered-badge" id="answeredCounter">تمت الإجابة على 0 من 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="testProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="test-bar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="quitTestBtn">خروج</button>
+          <button type="button" class="btn btn-primary" id="submitTestBtn">إنهاء الاختبار والتصحيح ✓</button>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="questionsContainer" class="questions-stack"></div>
+
+      <!-- Bottom Submit -->
+      <div class="test-footer-submit">
+        <button type="button" class="btn btn-primary btn-lg" id="submitTestBottomBtn">
+          تسليم الإجابات وعرض النتيجة والتصحيح ✓
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: RESULTS & CORRECTION ==================== -->
+    <section id="view-results" class="view">
+      <!-- Summary Banner -->
+      <div class="card results-hero">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" id="scoreRingCircle" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="score-ring-text">
+            <span id="resultPercent">0%</span>
+            <small>النسبة المئوية</small>
+          </div>
+        </div>
+
+        <div class="results-summary">
+          <h2 id="resultHeadline">أحسنت!</h2>
+          <p id="resultSubtext" class="muted">إليك ملخص أدائك وتصحيح الأخطاء</p>
+
+          <div class="stats-grid">
+            <div class="stat-box stat-correct">
+              <span class="stat-val" id="statCorrect">0</span>
+              <span class="stat-lbl">إجابات صحيحة</span>
+            </div>
+            <div class="stat-box stat-wrong">
+              <span class="stat-val" id="statWrong">0</span>
+              <span class="stat-lbl">عدد الأخطاء</span>
+            </div>
+            <div class="stat-box stat-unanswered">
+              <span class="stat-val" id="statUnanswered">0</span>
+              <span class="stat-lbl">لم تُجب عليها</span>
+            </div>
+            <div class="stat-box stat-answered">
+              <span class="stat-val" id="statAnswered">0</span>
+              <span class="stat-lbl">إجمالي المُجاب عليها</span>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" class="btn btn-primary" id="retryMissedBtn">
+              🔁 إعادة اختبار الأخطاء والمتروكة فقط
+            </button>
+            <button type="button" class="btn btn-secondary" id="openFlashcardsFromResultsBtn">
+              📖 مراجعة الكلمات (بطاقات)
+            </button>
+            <button type="button" class="btn btn-secondary" id="retakeAllBtn">
+              اختبار جديد بنفس الكلمات
+            </button>
+            <button type="button" class="btn btn-ghost" id="editTermsBtn">
+              ← العودة لقائمة الكلمات
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-bar">
+        <button type="button" class="filter-tab active" data-filter="all">الكل (<span id="countAll">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="wrong">الأخطاء (<span id="countWrong">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="unanswered">لم أجب عليها (<span id="countUnanswered">0</span>)</button>
+        <button type="button" class="filter-tab" data-filter="correct">الصحيحة (<span id="countCorrect">0</span>)</button>
+      </div>
+
+      <!-- Correction Cards -->
+      <div id="correctionList" class="correction-list"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: FLASHCARD REVIEW ==================== -->
+    <section id="view-flashcards" class="view">
+      <div class="flashcards-header">
+        <div>
+          <h2>مراجعة الكلمات (بطاقات)</h2>
+          <p class="muted" id="fcSubtitle">اضغط على البطاقة لقلبها بين التعريف والكلمة</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="fcToggleMissedBtn">
+            تصفية: الأخطاء فقط
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="fcShuffleBtn">
+            🔀 خلط
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="fcBackBtn">
+            ← عودة
+          </button>
+        </div>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="اقلب البطاقة">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span class="fc-badge" id="fcFrontBadge">التعريف</span>
+              <div class="fc-text" id="fcFrontText" dir="auto"></div>
+              <div class="fc-translation hidden" id="fcTranslation" dir="rtl"></div>
+              <span class="fc-hint">اضغط لترى الكلمة ↻</span>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span class="fc-badge fc-badge-word" id="fcBackBadge">الكلمة</span>
+              <div class="fc-text fc-word" id="fcBackText" dir="auto"></div>
+              <span class="fc-hint">اضغط للعودة للتعريف ↻</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-controls">
+        <button type="button" class="btn btn-secondary" id="fcPrevBtn">→ السابق</button>
+        <span class="fc-counter" id="fcCounter">1 / 1</span>
+        <button type="button" class="btn btn-primary" id="fcNextBtn">التالي ←</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
